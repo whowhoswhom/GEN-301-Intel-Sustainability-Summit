@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intel Sustainability Summit - Check-In</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0071c5 0%, #003c71 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .summit-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            margin-bottom: 2rem;
+        }
+
+        .check-in-form {
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #0071c5;
+        }
+
+        .team-select {
+            background-color: white;
+        }
+
+        .check-in-btn {
+            background: linear-gradient(135deg, #0071c5, #00a8cc);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .check-in-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 113, 197, 0.3);
+        }
+
+        .greeting {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card.team-water { border-color: #0ea5e9; }
+        .stat-card.team-netzero { border-color: #10b981; }
+        .stat-card.team-renewables { border-color: #f59e0b; }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .team-water .stat-number { color: #0ea5e9; }
+        .team-netzero .stat-number { color: #10b981; }
+        .team-renewables .stat-number { color: #f59e0b; }
+
+        .stat-label {
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .progress-section {
+            margin: 2rem 0;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0071c5, #00a8cc);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .attendee-list {
+            margin-top: 2rem;
+        }
+
+        .attendee-list h3 {
+            margin-bottom: 1rem;
+            color: #374151;
+        }
+
+        .attendee-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid #e5e7eb;
+        }
+
+        .attendee-item.team-water { border-left-color: #0ea5e9; }
+        .attendee-item.team-netzero { border-left-color: #10b981; }
+        .attendee-item.team-renewables { border-left-color: #f59e0b; }
+
+        .attendee-name {
+            font-weight: 600;
+        }
+
+        .attendee-team {
+            font-size: 0.9rem;
+            color: #6b7280;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            background: white;
+        }
+
+        .celebration {
+            background: linear-gradient(135deg, #ec4899, #f97316);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin: 2rem 0;
+            display: none;
+            animation: celebration-bounce 0.6s ease;
+        }
+
+        .celebration h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .celebration p {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .winning-team {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        @keyframes celebration-bounce {
+            0% { transform: scale(0.8) rotate(-5deg); opacity: 0; }
+            50% { transform: scale(1.05) rotate(2deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .reset-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            transition: background 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: #b91c1c;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .summit-card {
+                padding: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Intel Sustainability Summit</h1>
+            <p>Team Competition Check-In System</p>
+        </div>
+
+        <div class="summit-card">
+            <div class="check-in-form">
+                <div class="form-group">
+                    <label for="attendeeName">Attendee Name</label>
+                    <input type="text" id="attendeeName" placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="teamSelect">Select Your Team</label>
+                    <select id="teamSelect" class="team-select">
+                        <option value="">Choose your team...</option>
+                        <option value="water">Team Water Wise</option>
+                        <option value="netzero">Team Net Zero</option>
+                        <option value="renewables">Team Renewables</option>
+                    </select>
+                </div>
+
+                <button class="check-in-btn" onclick="checkInAttendee()">
+                    Check In to Summit
+                </button>
+            </div>
+
+            <div class="greeting" id="greetingMessage"></div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalCount">0</div>
+                    <div class="stat-label">Total Attendees</div>
+                </div>
+                <div class="stat-card team-water">
+                    <div class="stat-number" id="waterCount">0</div>
+                    <div class="stat-label">Team Water Wise</div>
+                </div>
+                <div class="stat-card team-netzero">
+                    <div class="stat-number" id="netzeroCount">0</div>
+                    <div class="stat-label">Team Net Zero</div>
+                </div>
+                <div class="stat-card team-renewables">
+                    <div class="stat-number" id="renewablesCount">0</div>
+                    <div class="stat-label">Team Renewables</div>
+                </div>
+            </div>
+
+            <div class="progress-section">
+                <div class="progress-header">
+                    <h3>Summit Attendance Goal</h3>
+                    <span><span id="currentProgress">0</span> / <span id="attendanceGoal">50</span></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                    <div class="progress-text" id="progressText">0%</div>
+                </div>
+            </div>
+
+            <div class="celebration" id="celebrationMessage">
+                <h2>🎉 Congratulations! 🎉</h2>
+                <p>We've reached our attendance goal!</p>
+                <div class="winning-team" id="winningTeam"></div>
+            </div>
+
+            <div class="attendee-list">
+                <h3>Checked-In Attendees</h3>
+                <div id="attendeeList"></div>
+            </div>
+
+            <button class="reset-btn" onclick="resetData()">Reset All Data</button>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for tracking
+        let totalAttendees = 0;
+        let teamCounts = {
+            water: 0,
+            netzero: 0,
+            renewables: 0
+        };
+        let attendeesList = [];
+        const attendanceGoal = 50;
+
+        // Team name mappings
+        const teamNames = {
+            water: "Team Water Wise",
+            netzero: "Team Net Zero",
+            renewables: "Team Renewables"
+        };
+
+        // Load saved data when page loads
+        window.addEventListener('load', function() {
+            loadSavedData();
+            updateDisplay();
+        });
+
+        // Main check-in function
+        function checkInAttendee() {
+            const nameInput = document.getElementById('attendeeName');
+            const teamSelect = document.getElementById('teamSelect');
+            const greetingDiv = document.getElementById('greetingMessage');
+
+            const attendeeName = nameInput.value.trim();
+            const selectedTeam = teamSelect.value;
+
+            // Validation
+            if (!attendeeName) {
+                alert('Please enter your name');
+                return;
+            }
+
+            if (!selectedTeam) {
+                alert('Please select your team');
+                return;
+            }
+
+            // Check if already checked in
+            const alreadyCheckedIn = attendeesList.find(attendee => 
+                attendee.name.toLowerCase() === attendeeName.toLowerCase()
+            );
+
+            if (alreadyCheckedIn) {
+                alert(`${attendeeName} has already checked in!`);
+                return;
+            }
+
+            // Add attendee
+            totalAttendees++;
+            teamCounts[selectedTeam]++;
+            attendeesList.push({
+                name: attendeeName,
+                team: selectedTeam,
+                timestamp: new Date().toLocaleTimeString()
+            });
+
+            // Show personalized greeting
+            showGreeting(attendeeName, selectedTeam);
+
+            // Update display
+            updateDisplay();
+
+            // Check for celebration
+            checkForCelebration();
+
+            // Save to localStorage
+            saveData();
+
+            // Clear form
+            nameInput.value = '';
+            teamSelect.value = '';
+        }
+
+        // Show personalized greeting
+        function showGreeting(name, team) {
+            const greetingDiv = document.getElementById('greetingMessage');
+            const teamName = teamNames[team];
+            
+            greetingDiv.innerHTML = `Welcome, ${name}! Thank you for joining ${teamName}. Enjoy the summit!`;
+            greetingDiv.style.display = 'block';
+
+            // Hide greeting after 4 seconds
+            setTimeout(() => {
+                greetingDiv.style.display = 'none';
+            }, 4000);
+        }
+
+        // Update all display elements
+        function updateDisplay() {
+            // Update total count
+            document.getElementById('totalCount').textContent = totalAttendees;
+            document.getElementById('currentProgress').textContent = totalAttendees;
+
+            // Update team counts
+            document.getElementById('waterCount').textContent = teamCounts.water;
+            document.getElementById('netzeroCount').textContent = teamCounts.netzero;
+            document.getElementById('renewablesCount').textContent = teamCounts.renewables;
+
+            // Update progress bar
+            updateProgressBar();
+
+            // Update attendee list
+            updateAttendeeList();
+        }
+
+        // Update progress bar
+        function updateProgressBar() {
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            
+            const progressPercent = Math.min((totalAttendees / attendanceGoal) * 100, 100);
+            
+            progressFill.style.width = progressPercent + '%';
+            progressText.textContent = Math.round(progressPercent) + '%';
+        }
+
+        // Update attendee list
+        function updateAttendeeList() {
+            const listContainer = document.getElementById('attendeeList');
+            
+            if (attendeesList.length === 0) {
+                listContainer.innerHTML = '<p style="color: #6b7280; font-style: italic;">No attendees checked in yet.</p>';
+                return;
+            }
+
+            listContainer.innerHTML = attendeesList
+                .slice(-10) // Show last 10 attendees
+                .reverse()
+                .map(attendee => `
+                    <div class="attendee-item team-${attendee.team}">
+                        <span class="attendee-name">${attendee.name}</span>
+                        <span class="attendee-team">${teamNames[attendee.team]}</span>
+                    </div>
+                `).join('');
+        }
+
+        // Check for celebration when goal is reached
+        function checkForCelebration() {
+            if (totalAttendees >= attendanceGoal) {
+                const celebrationDiv = document.getElementById('celebrationMessage');
+                const winningTeamDiv = document.getElementById('winningTeam');
+                
+                // Find winning team
+                const winningTeam = Object.keys(teamCounts).reduce((a, b) => 
+                    teamCounts[a] > teamCounts[b] ? a : b
+                );
+                
+                winningTeamDiv.innerHTML = `🏆 ${teamNames[winningTeam]} is leading with ${teamCounts[winningTeam]} attendees!`;
+                celebrationDiv.style.display = 'block';
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            const data = {
+                totalAttendees: totalAttendees,
+                teamCounts: teamCounts,
+                attendeesList: attendeesList
+            };
+            localStorage.setItem('intelSummitData', JSON.stringify(data));
+        }
+
+        // Load saved data from localStorage
+        function loadSavedData() {
+            const savedData = localStorage.getItem('intelSummitData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                totalAttendees = data.totalAttendees || 0;
+                teamCounts = data.teamCounts || { water: 0, netzero: 0, renewables: 0 };
+                attendeesList = data.attendeesList || [];
+            }
+        }
+
+        // Reset all data
+        function resetData() {
+            if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
+                totalAttendees = 0;
+                teamCounts = { water: 0, netzero: 0, renewables: 0 };
+                attendeesList = [];
+                
+                document.getElementById('celebrationMessage').style.display = 'none';
+                document.getElementById('greetingMessage').style.display = 'none';
+                
+                updateDisplay();
+                saveData();
+            }
+        }
+
+        // Allow Enter key to submit form
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkInAttendee();
+            }
+        });
+    </script>
+</body>
+</html>
